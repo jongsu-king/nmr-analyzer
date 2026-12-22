@@ -1,6 +1,11 @@
 # NMR Analyzer
 
+**English** · [한국어](README.ko.md)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23682459.svg)](https://doi.org/10.5281/zenodo.23682459)
+[![Latest release](https://img.shields.io/github/v/release/jongsu-king/nmr-analyzer)](https://github.com/jongsu-king/nmr-analyzer/releases/latest)
+[![Build applications](https://github.com/jongsu-king/nmr-analyzer/actions/workflows/build.yml/badge.svg)](https://github.com/jongsu-king/nmr-analyzer/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A desktop viewer and analyser for **1D and 2D NMR spectra**. Reads Bruker
 experiment folders, zipped Bruker data, ACD/Labs `.esp` exports and JCAMP-DX
@@ -9,14 +14,32 @@ lineshape fitting, integration with conversion and molar-ratio readout, 2D
 contour display with cross-peak picking, and a SMILES structure check against
 the integrals.
 
-Pure Python with tkinter — **no third-party packages.**
+It is written in pure Python with tkinter and uses **no third-party packages**.
+The interface is in English.
 
-![The main window](docs/01-main.png)
+![Main window with two overlaid 1H spectra, picked peaks, shaded integration regions and the integral table](docs/01-main.png)
 
 Two spectra overlaid in the aromatic region, baseline-corrected, with peaks
 picked, integrals assigned and one multiplet deconvoluted. The integral table
 gives the multiplicity and *J* for each region. The faint line across the plot
 is zero, which makes a phase or baseline error obvious at a glance.
+
+## Contents
+
+- [Install](#install)
+- [Quick start with the teaching data](#quick-start-with-the-teaching-data)
+- [Supported formats](#supported-formats)
+- [Workflow](#workflow)
+- [Command line and Python](#command-line-and-python)
+- [How it works](#how-it-works)
+- [Implementation notes](#implementation-notes)
+- [Tests and validation](#tests-and-validation)
+- [Limits](#limits)
+- [Troubleshooting](#troubleshooting)
+- [Teaching material](#teaching-material)
+- [Building the applications yourself](#building-the-applications-yourself)
+- [Citing](#citing)
+- [Contributing and problem reports](#contributing-and-problem-reports)
 
 ## Install
 
@@ -24,19 +47,19 @@ Pick the file for your machine from the
 **[latest release](https://github.com/jongsu-king/nmr-analyzer/releases/latest)**.
 None of these need Python installed.
 
-![The release page](docs/install-download.png)
+![Release page of version 1.6.1 with the table of downloads for Windows, macOS, Linux and Python](docs/release-page.png)
 
-Scroll to **Assets** on that page and download one of:
+*The page of release 1.6.1. The same files are listed under **Assets** at the bottom of that page.*
 
-| Your machine | Download | What to do |
-|---|---|---|
-| **Windows 10/11** | `NMR-Analyzer-<version>-windows-x64-setup.exe` | Run it. Installs for the current user (no administrator rights) with a Start-menu entry and *Open with* for `.esp`, `.jdx`, `.nmrs`. |
-| **Windows** (no install) | `NMR-Analyzer-<version>-windows-x64-portable.zip` | Unzip anywhere and run `NMR-Analyzer.exe`. Nothing is written to the system. |
-| **macOS, Apple silicon** (M1–M4) | `NMR-Analyzer-<version>-macos-arm64.dmg` | Open it and drag the app to Applications. |
-| **macOS, Intel** | `NMR-Analyzer-<version>-macos-x86_64.dmg` | Open it and drag the app to Applications. |
-| **Ubuntu / Debian** | `nmr-analyzer_<version>_amd64.deb` | `sudo apt install ./nmr-analyzer_<version>_amd64.deb` |
-| **Other Linux** | `NMR-Analyzer-<version>-linux-x86_64.tar.gz` | Unpack and run `NMR-Analyzer/install.sh` (current user), or run `NMR-Analyzer/NMR-Analyzer` in place. |
-| **Python** | `nmranalyzer-<version>-py3-none-any.whl` | `pip install` it (needs tkinter). |
+| Your machine | Download (1.6.1) | Size | What to do |
+|---|---|---:|---|
+| **Windows 10/11** | [`NMR-Analyzer-1.6.1-windows-x64-setup.exe`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-setup.exe) | 10.5 MB | Run it. Installs for the current user (no administrator rights) with a Start-menu entry and *Open with* for `.esp`, `.jdx`, `.nmrs`. |
+| **Windows** (no install) | [`NMR-Analyzer-1.6.1-windows-x64-portable.zip`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-portable.zip) | 12.3 MB | Unzip anywhere and run `NMR-Analyzer.exe`. Nothing is written to the registry. |
+| **macOS 11+, Apple silicon** (M1–M4) | [`NMR-Analyzer-1.6.1-macos-arm64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-arm64.dmg) | 13.1 MB | Open it and drag the app to Applications. |
+| **macOS 11+, Intel** | [`NMR-Analyzer-1.6.1-macos-x86_64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-x86_64.dmg) | 13.9 MB | Open it and drag the app to Applications. |
+| **Ubuntu 22.04+ / Debian 12+** | [`nmr-analyzer_1.6.1_amd64.deb`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmr-analyzer_1.6.1_amd64.deb) | 19.7 MB | `sudo apt install ./nmr-analyzer_1.6.1_amd64.deb` |
+| **Other Linux** (x86-64, glibc 2.35+) | [`NMR-Analyzer-1.6.1-linux-x86_64.tar.gz`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-linux-x86_64.tar.gz) | 25.1 MB | Unpack and run `NMR-Analyzer/install.sh` (current user), or run `NMR-Analyzer/NMR-Analyzer` in place. |
+| **Python 3.8+** | [`nmranalyzer-1.6.1-py3-none-any.whl`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmranalyzer-1.6.1-py3-none-any.whl) | 115 KB | `pip install` it (needs tkinter). |
 
 `SHA256SUMS.txt` on the same page lists the checksum of every file. The full
 guide - which Mac you have, first-start prompts, uninstalling, unattended
@@ -52,6 +75,10 @@ if you pick *Restart now*). **Help → Automatic updates** switches between
 checks on demand. Only the program name and version are sent. Copies run from
 source or installed with pip are never modified - they show the command to
 update instead. Details: [docs/INSTALL.md](docs/INSTALL.md#automatic-updates).
+
+**If you installed 1.6.0 on a Mac or Linux, install 1.6.1 once by hand.** Version
+1.6.0 could not verify GitHub's certificate there, so it never finds an update.
+Windows copies of 1.6.0 update normally.
 
 ### Windows
 
@@ -94,38 +121,34 @@ To put `nmr-analyzer` on your PATH, or to install the wheel from the release:
 
 ```bash
 pip install .                                   # from a clone
-pip install nmranalyzer-1.5.1-py3-none-any.whl  # from the release
+pip install nmranalyzer-1.6.1-py3-none-any.whl  # from the release
 nmr-analyzer
 ```
 
-tkinter ships with the python.org and Homebrew builds. On Debian/Ubuntu:
-`sudo apt install python3-tk`.
+tkinter ships with the python.org builds. Homebrew's Python needs
+`brew install python-tk`, and Debian/Ubuntu needs `sudo apt install python3-tk`.
 
-## Building the applications yourself
+## Quick start with the teaching data
 
-Every push of a `v*` tag builds all three platforms on GitHub Actions and
-attaches the results to the release. Windows executables cannot be
-cross-compiled from macOS or Linux, which is why each one is built on its own
-runner rather than locally.
+The repository contains five small simulated spectra with known answers in
+[`education/datasets/`](education/datasets). They are a safe way to learn the
+program before opening your own data.
 
-To build for the machine you are sitting at:
+1. Open `education/datasets/01-ethyl-acetate.jdx` with **File → Open Data Files…**.
+2. Press **Integrate** in the toolbar. The program picks the peaks and makes three
+   regions: a quartet at 4.12 ppm, a singlet at 2.04 ppm and a triplet at 1.26 ppm,
+   with *J* = 7.1 Hz for the quartet and the triplet.
+3. Select the first row of the **Integrals** tab, type `2` under *Set H =* and press
+   **Assign**. The column *Relative* now reads 2.00, 2.88 and 2.97. The true
+   composition is 2 : 3 : 3.
+4. Open the **Report** tab for the text line, or export the plot with
+   **File → Export → Plot as SVG…**.
 
-```bash
-pip install pyinstaller
-pyinstaller --noconfirm --clean --distpath dist-app packaging/nmr-analyzer.spec
-```
+![SVG export of the simulated ethyl acetate spectrum with peak labels and three shaded integration regions](docs/04-svg-export.png)
 
-## Tests
-
-```bash
-python3 run_tests.py
-```
-
-98 tests covering the format traps (the `E`/SQZ ambiguity, DIF checkpoints,
-Bruker submatrix de-tiling, the `.esp` axis flip) and the numerical claims
-(FFT against a direct DFT, deconvolution areas, aromatic hydrogen counts).
-They generate their own data — including a raw `ser` with States detection and
-deliberately awkward row padding — so no binary fixtures are committed.
+*SVG written by the program's export routine from `01-ethyl-acetate.jdx` (simulated
+teaching data). Here the region limits were set by hand, 0.12–0.14 ppm wide. The two CH₃ groups then
+read 2.97 and 2.98, because the wider regions include more of the line tails.*
 
 ## Supported formats
 
@@ -139,6 +162,15 @@ A zip containing several experiment numbers loads all of them at once. If
 `pdata/1` is absent — because the data was reprocessed into `pdata/2` or later
 — the lowest processing number that actually holds data is used, and the Info
 tab records which one.
+
+| Output | Contents |
+|---|---|
+| Session `.nmrs` | JSON with calibration, processing settings, regions and assignments. The spectra are not copied into it |
+| Plot, `.svg` or `.ps` | the plot; the SVG has peak labels and integrals as real text |
+| Peak list, `.csv` | `ppm, Hz, height` |
+| Integrals, `.csv` | `from_ppm, to_ppm, centre_ppm, integral, relative, protons, multiplet, J_Hz` |
+| Report, `.txt` | experimental-section line, relative integrals and composition |
+| Structure drawing, `.svg` | from the structure window |
 
 ## Workflow
 
@@ -170,13 +202,16 @@ tab records which one.
    A crosshair follows the pointer and the status bar reads out the shift in
    ppm and Hz, the intensity under the cursor, and the nearest picked peak.
    Dragging shows the width of the selection in both ppm and Hz.
+   With several spectra loaded, the View menu stacks them, normalises each one to its
+   own height, and jumps to 6–9 ppm or 0–5 ppm.
 4. **Pick peaks** — operates on the *displayed* region, so zoom into the range
    you care about first. Raise *Sensitivity* to reject more noise.
 5. **Integrate.** Either drag across a signal in Integrate mode, or press
    *Auto Integrate* to group the picked peaks into regions automatically.
 6. **Assign.** Select a region, type its proton count and press *Assign*. Every
-   other integral is then reported relative to it. Regions you have not
-   assigned are reported as relative integrals, never as invented `nH` values.
+   other integral is then scaled to it and reported as measured, for example
+   `2.88H`, not rounded to a whole number. Until you assign a region, the
+   report lists relative integrals only and never invents `nH` values.
 7. **Report / export.** The Report tab writes the experimental-section string
    plus composition; File > Export writes peak and integral CSVs, an SVG plot
    or a PostScript plot.
@@ -207,6 +242,13 @@ each other, not with the integral column. The Fit tab reports the residual as a
 percentage of the tallest line; anything much above ~10 % means the model did
 not describe the data well.
 
+![Left: a mis-phased triplet before and after automatic phase correction. Right: two overlapping lines separated by the line fit](docs/05-phase-and-fit.png)
+
+*Results of the program's own phase and fit routines on two teaching files, drawn with
+matplotlib. Left: automatic phase correction moves the ethanol integrals from
+2.13 : 1.03 : 3 to 1.97 : 0.98 : 3 (true values 2 : 1 : 3). Right: two lines only 8 Hz
+apart, each 6 Hz wide, are recovered with the correct area ratio of 2 : 1.*
+
 ### Conversion and mole ratio
 
 Assign proton counts to two or more regions and the Report tab adds a
@@ -214,12 +256,17 @@ composition block: integral-per-proton, mol % for each species, and the
 conversion computed by treating the **highest-shift assigned region** as
 starting material. With three or more, the product ratio is reported too.
 
+Check that this rule fits your reaction. In `03-conversion.jdx` the starting material
+is the signal at 2.10 ppm and the product the one at 2.35 ppm, so the reported 40.3 %
+is the fraction of starting material left, and the conversion is 100 − 40.3 = 59.7 %
+(true value 60 %).
+
 ### 2D spectra
 
 Open a Bruker folder or zip that contains an `acqu2s` and the 2D viewer opens
 in its own window; further ones are listed under `Tools > 2D Spectra`.
 
-![The 2D viewer](docs/02-2d.png)
+![2D window with a COSY contour plot, diagonal guide, skyline projections and the list of cross peaks](docs/02-2d.png)
 
 A COSY transformed from the raw `ser`, with the diagonal guide, skyline
 projections and picked cross peaks.
@@ -248,7 +295,7 @@ homonuclear spectra, automatically excludes the diagonal.
 formula, molecular mass, DBE and ring count, plus the ¹H and ¹³C environments
 the connectivity predicts and an estimated shift for each.
 
-![The structure window](docs/03-structure.png)
+![Structure window with 3-iodocarbazole, its predicted proton environments and the measured integrals](docs/03-structure.png)
 
 **Click an atom** in the drawing to select its proton environment, choose an
 integration region in the main window, and press **Link**. The region is then
@@ -281,17 +328,120 @@ Three caveats, all deliberate:
   in the SMILES when given, otherwise found from the connectivity.
   Hindered rotation is still ignored — DMF's two N-methyls count as one.
 
+To see a structure that passes, open `05-unknown.jdx`, press **Integrate**, and check it
+against `CC(=O)c1ccc(C)cc1` (4-methylacetophenone): all four signals match. A correct
+structure can also fail. Ethyl acetate does, because its acetate CH₃ at 2.04 ppm lies
+too far below the estimate of 2.94 (2.5–3.3) ppm. On 1,301 assigned spectra the
+all-or-nothing verdict had a specificity of 0.988 and a sensitivity of only 0.060; see
+[Tests and validation](#tests-and-validation).
+
 It is a consistency check, not proof: overlapping signals and regions you
 forgot to integrate look the same as a wrong structure, and the window says so.
 
 ### Sessions
 
-*File > Save Session* writes a `.nmrs` JSON file holding calibration,
+*File > Save* writes a `.nmrs` JSON file holding calibration,
 processing settings, integration regions and proton assignments — but not the
 spectra themselves, which are re-read from their original paths on open. Move
 the raw data and the session will tell you which sources it could not find.
 
-## Files
+### Documents and undo
+
+The app works on a session document. `File > Save` writes to the current
+`.nmrs` file and only asks for a name the first time; the title bar carries a
+`*` while there are unsaved changes, and New, Open and Quit all offer to save
+first. `File > Open Recent` remembers the last ten files.
+
+Analysis actions (picking, integrating, assigning, calibrating) go through a
+40-step undo stack, and the Edit menu names what will be undone.
+
+### Keyboard
+
+The modifier is ⌘ on macOS and Ctrl elsewhere. **Help → Keyboard Shortcuts** shows the
+full list.
+
+| Keys | Action |
+|---|---|
+| mod+O, mod+Shift+O | open data, open session |
+| mod+S, mod+Shift+S | save, save as |
+| mod+Z, mod+Shift+Z | undo, redo |
+| mod+P | auto phase |
+| mod+K, mod+I, mod+F | pick peaks, auto integrate, fit lines |
+| mod+L | calibrate to the solvent peak |
+| mod+D | structure window |
+| mod+C | copy the report |
+| `1` `2` `3` `4` | mouse mode: zoom, integrate, peak, reference |
+
+## Command line and Python
+
+```text
+nmr-analyzer [FILE ...]     open Bruker folders or zips, .esp, .jdx/.dx, .nmrs
+  -h, --help                show the usage
+  -V, --version             show the version
+  --selftest [--out FILE]   process a synthetic spectrum without a window
+  --update                  look for a newer release and install it
+```
+
+The self-test prints a short JSON result and is what the release builds are checked with:
+
+```console
+$ python3 -m nmranalyzer --selftest
+{
+  "version": "1.6.1",
+  "frozen": false,
+  "strongest_line_hz": -399.9,
+  "ok": true
+}
+```
+
+The readers and the analysis do not need the window or tkinter, so they also work in a
+script. From a clone:
+
+```python
+from nmranalyzer import analysis, nmrio
+
+spec = nmrio.load("education/datasets/01-ethyl-acetate.jdx")[0]
+for lo, hi, protons in ((4.05, 4.19, 2), (1.98, 2.10, None), (1.19, 1.33, None)):
+    region = analysis.Region(lo, hi)
+    region.protons = protons              # only the quartet is assigned
+    analysis.integrate_region(spec, region)
+    spec.regions.append(region)
+
+for region, h in zip(spec.regions, analysis.normalise(spec.regions)):
+    m = region.multiplet
+    print("%.2f ppm  %-2s J = %s Hz  %.2f H" % (
+        m.center_ppm, m.pattern, ["%.1f" % j for j in m.couplings], h))
+```
+
+```text
+4.12 ppm  q  J = ['7.1'] Hz  2.00 H
+2.04 ppm  s  J = [] Hz  2.97 H
+1.26 ppm  t  J = ['7.1'] Hz  2.98 H
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Bruker folder or zip<br/>.esp · JCAMP-DX"] --> B["Readers<br/>nmrio.py · nmr2d.py"]
+    B -->|raw FID| C["Apodise, zero-fill, FFT,<br/>remove group delay<br/>dsp.py"]
+    B -->|processed data| D["Phase and baseline<br/>dsp.py"]
+    C --> D
+    D --> E["Peaks, integrals, multiplets<br/>analysis.py"]
+    E --> F["Line fit<br/>fitting.py"]
+    G["SMILES<br/>smiles.py · shifts.py"] --> H["Structure check<br/>verify.py"]
+    E --> H
+    E --> I["Report · CSV · SVG<br/>.nmrs session"]
+    F --> I
+```
+
+Processing always starts again from the FID or from the data as loaded, so every
+setting can be changed or undone without loss. The phase correction multiplies the
+complex spectrum by a zero-order and a first-order phase; if a file has no imaginary
+part, it is built with a Hilbert transform. The noise level is the standard deviation of
+the quietest of 32 segments, and the peak threshold is *Sensitivity* times that level.
+
+### Files
 
 All modules live in the `nmranalyzer/` package.
 
@@ -311,20 +461,14 @@ All modules live in the `nmranalyzer/` package.
 | `smiles.py` | SMILES parser, formula/MW/DBE, symmetry classes |
 | `depict.py` | 2D structure layout and drawing |
 | `shifts.py` | additivity estimates of ¹H and ¹³C shifts |
+| `verify.py` | matching of signals to predicted environments, used by the window and the benchmark |
 | `structwin.py` | the structure window and the integral cross-check |
+| `selfupdate.py` | update check, download, SHA-256 verification and installation |
 
-Plus `tests/` (the suite and its data generators), `run_tests.py`, and
-`run.command` / `run.sh` / `run.bat` launchers.
-
-## Documents
-
-The app works on a session document. `File > Save` writes to the current
-`.nmrs` file and only asks for a name the first time; the title bar carries a
-`*` while there are unsaved changes, and New, Open and Quit all offer to save
-first. `File > Open Recent` remembers the last ten files.
-
-Analysis actions (picking, integrating, assigning, calibrating) go through a
-40-step undo stack, and the Edit menu names what will be undone.
+Plus `tests/` (the suite and its data generators), `run_tests.py`,
+`benchmark/` (structure check against nmrshiftdb2), `education/` (worksheet and
+simulated spectra), `packaging/` (installers), and the `run.command` / `run.sh` /
+`run.bat` launchers.
 
 ## Implementation notes
 
@@ -449,14 +593,90 @@ Cross-check: three unrelated `.esp` files from this instrument put the TFA-d
 line at 11.4998, 11.5004 and 11.5001 ppm under this reading, i.e. ACD had
 referenced all three to the solvent at exactly 11.50.
 
+## Tests and validation
+
+```bash
+python3 run_tests.py
+```
+
+130 tests, which take about 15 seconds and need no window. They cover the format
+traps (the `E`/SQZ ambiguity, DIF checkpoints, Bruker submatrix de-tiling, the
+`.esp` axis flip), the numerical claims (FFT against a direct DFT, deconvolution
+areas, aromatic hydrogen counts) and the updater.
+They generate their own data — including a raw `ser` with States detection and
+deliberately awkward row padding — so no binary fixtures are committed.
+
+| Part | Checked against | Result |
+|---|---|---|
+| 1D transform | TopSpin's own `1r` of a 500 MHz dataset | no point offset over 65,536 points |
+| Line fit | synthetic pair, 4 Hz apart, 3 Hz wide, 2 : 1 | areas within 0.25 %, widths within 0.001 Hz |
+| JCAMP-DX | 10 real files, including a public conformance suite | all decode to their declared point count |
+| Hydrogen counting | 22 structures | all formulas correct |
+| Structure check | 1,301 assigned spectra from nmrshiftdb2 | ranks the right structure above a same-formula decoy with AUC 0.660, or 0.799 when the two predict different proton counts |
+| 2D processing | synthetic data only | cross peaks within 0.008 ppm |
+
+The structure benchmark, its data source and how to repeat it are described in
+[`benchmark/README.md`](benchmark/README.md).
+
+## Limits
+
+- 2D spectra have only been checked against synthetic data built to the format
+  specification. A real COSY or HSQC that comes out wrong is a useful bug report.
+- Line broadening and zero filling need the raw FID. `.esp` files and processed-only
+  data can still be phased and baseline-corrected.
+- Multiplets are recognised up to a septet, plus `dd` and `dt`. Everything else is `m`.
+- *Auto Integrate* groups peaks less than 20 Hz apart and keeps the 40 strongest groups.
+- Shift estimates are additivity rules and are poor for natural products and other
+  unusual structures. Hindered rotation is ignored.
+- A session stores paths, not spectra. A spectrum whose file has moved is left out and named in a
+  warning.
+- There is no PNG export.
+
+## Troubleshooting
+
+- **`No module named '_tkinter'`**: this Python was built without Tk. See
+  [From source](#from-source).
+- **Windows or macOS blocks the program**: see [Windows](#windows) and [macOS](#macos).
+- **"no Bruker experiment (acqus) found"**: choose the experiment folder, the one that
+  contains `acqus`, or a zip of it.
+- **Too many or too few peaks**: zoom to the range you need, then change *Sensitivity*
+  in the Peaks tab. The default is 8 × noise.
+- **"Could not identify the solvent"**: the file names no known solvent. The program
+  knows CDCl₃, DMSO-d₆, D₂O, acetone-d₆, CD₃CN, CD₃OD, C₆D₆, THF-d₈, toluene-d₈,
+  DMF-d₇, CD₂Cl₂, pyridine-d₅ and TFA-d. Use Reference mode for others.
+- **A spectrum is missing after opening a session**: the raw data was moved. Put it back
+  or load it again.
+- **The conversion looks inverted**: see [Conversion and mole ratio](#conversion-and-mole-ratio).
+
+## Teaching material
+
+[`education/`](education/README.md) holds a three-hour session for students: a
+[worksheet](education/student-worksheet.md), [instructor notes](education/instructor-notes.md),
+five simulated spectra and their [answer key](education/datasets/ANSWERS.md). The spectra
+are generated by `education/make_datasets.py`, so every answer is known exactly.
+
+## Building the applications yourself
+
+Every push of a `v*` tag builds all three platforms on GitHub Actions and
+attaches the results to the release. Windows executables cannot be
+cross-compiled from macOS or Linux, which is why each one is built on its own
+runner rather than locally.
+
+To build for the machine you are sitting at:
+
+```bash
+pip install pyinstaller
+pyinstaller --noconfirm --clean --distpath dist-app packaging/nmr-analyzer.spec
+```
+
 ## Citing
 
 Please cite the archived release:
 
 > Lim, J., Kim, K., Shin, J., Ji, H., Lee, S., & Lee, J. (2026). *NMR Analyzer: a
 > noise-adaptive, dependency-free desktop application for reproducible 1D and 2D NMR
-> analysis* (Version 1.5.1) [Computer software]. Zenodo.
-> https://doi.org/10.5281/zenodo.23682460
+> analysis* (Version 1.6.1) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.24083380
 
 The concept DOI [10.5281/zenodo.23682459](https://doi.org/10.5281/zenodo.23682459) always
 resolves to the latest release. Full metadata is in `CITATION.cff`.
@@ -464,6 +684,14 @@ resolves to the latest release. Full metadata is in `CITATION.cff`.
 ## Authors
 
 Jongsu Lim, Kyungsik Kim, Jaeho Shin, Hyunsung Ji, Seung-Eon Lee and Jinho Lee
+
+## Contributing and problem reports
+
+Bug reports, spectra that fail to load, and patches are welcome in the
+[issue tracker](https://github.com/jongsu-king/nmr-analyzer/issues). Say what you did,
+what happened and what you expected. For a file that does not open, attach the file or
+its parameter files (`acqus`, `procs`). See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Licence
 
