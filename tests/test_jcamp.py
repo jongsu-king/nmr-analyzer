@@ -107,6 +107,43 @@ class TestJcampFiles(unittest.TestCase):
         spec = nmrio.load(path)[0]
         self.assertAlmostEqual(spec.ppm(0), 10.0, places=6)   # 4000 Hz / 400 MHz
 
+    def test_ntuples_units_drive_hz_to_ppm_conversion(self):
+        """Bruker puts HZ in the NTUPLES UNITS list, without XUNITS."""
+        body = "\n".join([
+            "##TITLE=Bruker NTUPLES", "##JCAMPDX=6.0",
+            "##DATA TYPE=NMR SPECTRUM", "##.OBSERVE FREQUENCY=400",
+            "##NTUPLES=NMR SPECTRUM", "##SYMBOL=X, R",
+            "##VAR_DIM=4, 4", "##UNITS=HZ, ARBITRARY UNITS",
+            "##FACTOR=1, 1", "##FIRST=4000, 1", "##LAST=0, 4",
+            "##DATA TABLE=(X++(R..R)), XYDATA", "4000 1 2 3 4",
+            "##END=",
+        ])
+        path = self.path("bruker.dx")
+        with open(path, "w") as fh:
+            fh.write(body)
+        spec = nmrio.load(path)[0]
+        self.assertAlmostEqual(spec.ppm(0), 10.0)
+        self.assertAlmostEqual(spec.ppm(spec.npoints - 1), 0.0)
+        self.assertEqual(spec.meta["X units"], "HZ")
+
+    def test_bruker_offset_references_ntuples_frequency_axis(self):
+        body = "\n".join([
+            "##TITLE=Bruker referenced", "##JCAMPDX=6.0",
+            "##DATA TYPE=NMR SPECTRUM", "##.OBSERVE FREQUENCY=400",
+            "##$OFFSET=12", "##NTUPLES=NMR SPECTRUM",
+            "##SYMBOL=X, R", "##VAR_DIM=4, 4",
+            "##UNITS=HZ, ARBITRARY UNITS", "##FACTOR=1, 1",
+            "##FIRST=4000, 1", "##LAST=0, 4",
+            "##DATA TABLE=(X++(R..R)), XYDATA", "4000 1 2 3 4",
+            "##END=",
+        ])
+        path = self.path("bruker-offset.dx")
+        with open(path, "w") as fh:
+            fh.write(body)
+        spec = nmrio.load(path)[0]
+        self.assertAlmostEqual(spec.ppm(0), 12.0)
+        self.assertAlmostEqual(spec.ppm(spec.npoints - 1), 2.0)
+
     def test_multi_block_link_picks_the_spectrum(self):
         """Real exports wrap the data in a LINK document with other blocks."""
         body = "\n".join([

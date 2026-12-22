@@ -634,7 +634,7 @@ def _pick_spectrum_block(blocks):
 
 
 def _ntuples_factors(block):
-    """Map NTUPLES symbols to their per-symbol FACTOR / FIRST / LAST."""
+    """Map NTUPLES symbols to their per-symbol numeric fields and units."""
     def split_list(key):
         raw = block.get(key, "")
         return [part.strip() for part in str(raw).split(",")]
@@ -649,6 +649,10 @@ def _ntuples_factors(block):
                     out.setdefault(symbol, {})[name] = float(values[position])
                 except ValueError:
                     pass
+    units = split_list("UNITS")
+    for position, symbol in enumerate(symbols):
+        if position < len(units):
+            out.setdefault(symbol, {})["UNITS"] = units[position]
     return out
 
 
@@ -689,6 +693,9 @@ def read_jcamp(path):
             pages[symbol] = [v * factor for v in values]
         firstx = ntuples.get("X", {}).get("FIRST", block.number("FIRSTX", 0.0))
         lastx = ntuples.get("X", {}).get("LAST", block.number("LASTX", 0.0))
+        # Bruker NTUPLES files commonly put the abscissa unit in the
+        # per-variable UNITS list and omit the scalar XUNITS label.
+        xunits = str(ntuples.get("X", {}).get("UNITS", xunits)).upper()
     else:
         for symbol, values in pages.items():
             pages[symbol] = [v * yfactor for v in values]
@@ -734,7 +741,15 @@ def read_jcamp(path):
         firstx, lastx = lastx, firstx
 
     if xunits.startswith("HZ") and sf:
-        firstx, lastx = firstx / sf, lastx / sf     # Hz -> ppm
+        span_ppm = abs(firstx - lastx) / sf
+        vendor_offset = block.number("OFFSET", None)
+        if vendor_offset is not None:
+            # Bruker exports store X as frequency relative to the processed
+            # window, not as an absolute chemical shift.  Their embedded
+            # OFFSET parameter is the high-ppm edge of that window.
+            firstx, lastx = vendor_offset, vendor_offset - span_ppm
+        else:
+            firstx, lastx = firstx / sf, lastx / sf     # Hz -> ppm
     elif not xunits.startswith("PPM"):
         # Not an NMR abscissa (1/CM, NANOMETERS, ...); show the native units.
         sf = sf or 1.0

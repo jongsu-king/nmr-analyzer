@@ -168,6 +168,13 @@ class TestRawSer(unittest.TestCase):
         self.assertEqual(self.spec.meta["Detection (FnMODE)"], "States")
         self.assertIn("raw ser", self.spec.meta["Format"])
 
+    def test_indirect_sweep_prefers_ppm_width(self):
+        params = {"SW": 165.0, "SW_h": 2000.0}
+        self.assertAlmostEqual(nmr2d._acquisition_sweep_hz(params, 100.0),
+                               16500.0)
+        self.assertEqual(nmr2d._acquisition_sweep_hz({"SW_h": 5000}, 500.0),
+                         5000.0)
+
     def test_peaks_come_back_where_they_were_put(self):
         found = nmr2d.pick_peaks_2d(self.spec, sensitivity=8.0)
         self.assertGreaterEqual(len(found), len(self.peaks))

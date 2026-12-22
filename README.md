@@ -331,8 +331,9 @@ Three caveats, all deliberate:
 To see a structure that passes, open `05-unknown.jdx`, press **Integrate**, and check it
 against `CC(=O)c1ccc(C)cc1` (4-methylacetophenone): all four signals match. A correct
 structure can also fail. Ethyl acetate does, because its acetate CH₃ at 2.04 ppm lies
-too far below the estimate of 2.94 (2.5–3.3) ppm. On 1,301 assigned spectra the
-all-or-nothing verdict had a specificity of 0.988 and a sensitivity of only 0.060; see
+too far below the estimate of 2.94 (2.5–3.3) ppm. On 581 assigned spectra from nmrshiftdb2
+the all-or-nothing verdict accepted only 2.8 % of the correct structures (and 0.4 % of the
+wrong ones), so a failed check says little; see
 [Tests and validation](#tests-and-validation).
 
 It is a consistency check, not proof: overlapping signals and regions you
@@ -466,7 +467,7 @@ All modules live in the `nmranalyzer/` package.
 | `selfupdate.py` | update check, download, SHA-256 verification and installation |
 
 Plus `tests/` (the suite and its data generators), `run_tests.py`,
-`benchmark/` (structure check against nmrshiftdb2), `education/` (worksheet and
+`benchmark/` (accuracy measurements and their data), `education/` (worksheet and
 simulated spectra), `packaging/` (installers), and the `run.command` / `run.sh` /
 `run.bat` launchers.
 
@@ -481,16 +482,16 @@ delay by multiplying bin *k* by `exp(2πi·k·GRPDLY/N)` — a circular shift th
 unlike an integer roll, handles the fractional part of `GRPDLY`. Output bin *i*
 sits at frequency `(N/2 − i)·SW/N`.
 
-Validated against TopSpin: transforming the raw `fid` of a 500 MHz dataset and
-matching TopSpin's own `PHC0` reproduces the shipped `1r` with zero point
-offset across all 65536 points.
+Checked against TopSpin during development: transforming the raw `fid` of a 500 MHz
+dataset and matching TopSpin's own `PHC0` reproduces the shipped `1r` with zero point
+offset across all 65536 points. That dataset is not in the repository.
 
-**Baseline.** The default `spline` method interpolates between many local
-anchors (the median of the lowest 20 % of each segment, then median-smoothed),
+**Baseline.** The default method, called `spline` in the program, interpolates
+linearly between many local anchors (the median of the lowest 20 % of each segment, then median-smoothed),
 which follows the rolling baseline left by the tail of an intense solvent line.
 A global `poly` fit cannot, and is offered only for gently tilted baselines. On
-TFA-d spectra where the solvent line is ~1000× the analyte, this lifts the
-aromatic region from S/N ≈ 10 to S/N ≈ 115.
+TFA-d spectra where the solvent line is ~1000× the analyte, this lifted the
+aromatic region from S/N ≈ 10 to S/N ≈ 115 (our own spectra, not in the repository).
 
 **Peak picking.** A candidate must exceed `sensitivity × noise` *and* be
 prominent by the same margin, where prominence is the rise above the higher of
@@ -515,10 +516,15 @@ separate them at all.
 
 ### JCAMP-DX
 
-Validated against 10 real files: the Robert J. Lancashire conformance suite
-(which exercises every ASDF form) and an ACD-exported 1H spectrum. All ten
+Checked against 10 real files during development: the Robert J. Lancashire conformance
+suite (which exercises every ASDF form) and an ACD-exported 1H spectrum. All ten
 decode to exactly their declared `##NPOINTS`, and the NMR file reproduces its
-declared `FIRSTY`, `MAXY` and `MINY`.
+declared `FIRSTY`, `MAXY` and `MINY`. These files are not in the repository; a measured
+TopSpin export is, and the tests read it.
+
+TopSpin writes its spectra as `NTUPLES`. The unit of the axis is then in the `UNITS`
+list instead of `XUNITS`, and the frequencies count from the edge of the window, so the
+axis is referenced with the file's `OFFSET`.
 
 Four things that a synthetic test would never have caught:
 
@@ -547,6 +553,11 @@ Verified against a synthetic dataset with peaks at known shifts: the de-tiled
 matrix is bit-identical to the source, cross peaks land within 0.008 ppm, and
 reading the same file row-major differs by the full peak height — so the test
 would have caught a wrong layout.
+
+Processing from the raw `ser` is tested on a measured COSY (QF) and a measured HSQC
+(Echo-Antiecho): nuclei, detection mode, and the offset and width of both axes agree
+with TopSpin's own `procs` and `proc2s`. The width of the indirect axis comes from `SW`,
+because `SW_h` in `acqu2s` can be out of date.
 
 **SMILES and hydrogen counting.** Implicit hydrogens come from standard
 valences, with one subtlety that is easy to get wrong: an aromatic atom
@@ -599,29 +610,46 @@ referenced all three to the solvent at exactly 11.50.
 python3 run_tests.py
 ```
 
-130 tests, which take about 15 seconds and need no window. They cover the format
+145 tests, which take about 20 seconds and need no window. They cover the format
 traps (the `E`/SQZ ambiguity, DIF checkpoints, Bruker submatrix de-tiling, the
 `.esp` axis flip), the numerical claims (FFT against a direct DFT, deconvolution
-areas, aromatic hydrogen counts) and the updater.
-They generate their own data — including a raw `ser` with States detection and
-deliberately awkward row padding — so no binary fixtures are committed.
+areas, aromatic hydrogen counts), measured 1D and 2D spectra, and the updater.
+Most tests generate their own data, including a raw `ser` with States detection and
+deliberately awkward row padding.
+
+Two benchmarks measure the accuracy. Their data and results are in the repository:
+
+```bash
+python3 benchmark/spectra.py    # peak picking, integration, fitting; about 5 seconds
+python3 benchmark/run.py        # structure check; about 3 seconds
+```
 
 | Part | Checked against | Result |
 |---|---|---|
-| 1D transform | TopSpin's own `1r` of a 500 MHz dataset | no point offset over 65,536 points |
-| Line fit | synthetic pair, 4 Hz apart, 3 Hz wide, 2 : 1 | areas within 0.25 %, widths within 0.001 Hz |
-| JCAMP-DX | 10 real files, including a public conformance suite | all decode to their declared point count |
-| Hydrogen counting | 22 structures | all formulas correct |
-| Structure check | 1,301 assigned spectra from nmrshiftdb2 | ranks the right structure above a same-formula decoy with AUC 0.660, or 0.799 when the two predict different proton counts |
-| 2D processing | synthetic data only | cross peaks within 0.008 ppm |
+| Peak picking | synthetic spectra, 5 lines, S/N 20 | 97 % of the lines found, none wrong; at S/N 10 49 %, at S/N 5 none |
+| Integration | same, S/N 20 and 100 | mean error 7.6 % and 2.0 % |
+| Peak picking | measured ethylbenzene, 7 aliphatic lines | all 7 found, plus 3 small extra maxima; positions within 0.0003 ppm on average |
+| Integration | measured ethylbenzene, 5 : 2 : 3 | mean error 2.2 % |
+| 2D axes | measured COSY and HSQC | offsets within 0.02 ppm of TopSpin, widths within 0.1 Hz |
+| Structure check, verdict | 581 assigned spectra from nmrshiftdb2 | accepts 2.8 % of correct and 0.4 % of wrong structures |
+| Structure check, ranking | 1,156 pairs with the same formula | the right structure scores better with AUC 0.663, or 0.845 for the 406 pairs that predict different proton counts |
 
-The structure benchmark, its data source and how to repeat it are described in
-[`benchmark/README.md`](benchmark/README.md).
+The positions of cross peaks in measured 2D spectra have not been compared with an
+independent peak list. How the benchmarks work, where the data comes from and under
+which licenses is described in [`benchmark/README.md`](benchmark/README.md).
+
+Two checks were made during development with files that are not in the repository: the 1D
+transform against TopSpin's own `1r`, and the JCAMP-DX reader against ten real files. See
+[Implementation notes](#implementation-notes).
 
 ## Limits
 
-- 2D spectra have only been checked against synthetic data built to the format
-  specification. A real COSY or HSQC that comes out wrong is a useful bug report.
+- 2D processing has been checked on one measured COSY and one measured HSQC, both from
+  TopSpin 2.1. Data from other instruments that comes out wrong is a useful bug report.
+- Weak lines are missed: with the default *Sensitivity* of 8, a line needs a height of
+  about 8 times the noise. Lower the setting for weaker lines.
+- The structure check cannot confirm a structure. It rejects most correct ones, because the
+  shift estimates are too coarse.
 - Line broadening and zero filling need the raw FID. `.esp` files and processed-only
   data can still be phased and baseline-corrected.
 - Multiplets are recognised up to a septet, plus `dd` and `dt`. Everything else is `m`.
