@@ -51,15 +51,15 @@ None of these need Python installed.
 
 *The page of release 1.6.1. The same files are listed under **Assets** at the bottom of that page.*
 
-| Your machine | Download (1.6.1) | Size | What to do |
+| Your machine | Download (1.6.2) | Size | What to do |
 |---|---|---:|---|
-| **Windows 10/11** | [`NMR-Analyzer-1.6.1-windows-x64-setup.exe`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-setup.exe) | 10.5 MB | Run it. Installs for the current user (no administrator rights) with a Start-menu entry and *Open with* for `.esp`, `.jdx`, `.nmrs`. |
-| **Windows** (no install) | [`NMR-Analyzer-1.6.1-windows-x64-portable.zip`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-portable.zip) | 12.3 MB | Unzip anywhere and run `NMR-Analyzer.exe`. Nothing is written to the registry. |
-| **macOS 11+, Apple silicon** (M1–M4) | [`NMR-Analyzer-1.6.1-macos-arm64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-arm64.dmg) | 13.1 MB | Open it and drag the app to Applications. |
-| **macOS 11+, Intel** | [`NMR-Analyzer-1.6.1-macos-x86_64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-x86_64.dmg) | 13.9 MB | Open it and drag the app to Applications. |
-| **Ubuntu 22.04+ / Debian 12+** | [`nmr-analyzer_1.6.1_amd64.deb`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmr-analyzer_1.6.1_amd64.deb) | 19.7 MB | `sudo apt install ./nmr-analyzer_1.6.1_amd64.deb` |
-| **Other Linux** (x86-64, glibc 2.35+) | [`NMR-Analyzer-1.6.1-linux-x86_64.tar.gz`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-linux-x86_64.tar.gz) | 25.1 MB | Unpack and run `NMR-Analyzer/install.sh` (current user), or run `NMR-Analyzer/NMR-Analyzer` in place. |
-| **Python 3.8+** | [`nmranalyzer-1.6.1-py3-none-any.whl`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmranalyzer-1.6.1-py3-none-any.whl) | 115 KB | `pip install` it (needs tkinter). |
+| **Windows 10/11** | [`NMR-Analyzer-1.6.2-windows-x64-setup.exe`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-windows-x64-setup.exe) | 10.5 MB | Run it. Installs for the current user (no administrator rights) with a Start-menu entry and *Open with* for `.esp`, `.jdx`, `.nmrs`. |
+| **Windows** (no install) | [`NMR-Analyzer-1.6.2-windows-x64-portable.zip`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-windows-x64-portable.zip) | 12.3 MB | Unzip anywhere and run `NMR-Analyzer.exe`. Nothing is written to the registry. |
+| **macOS 11+, Apple silicon** (M1–M4) | [`NMR-Analyzer-1.6.2-macos-arm64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-macos-arm64.dmg) | 13.2 MB | Open it and drag the app to Applications. |
+| **macOS 11+, Intel** | [`NMR-Analyzer-1.6.2-macos-x86_64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-macos-x86_64.dmg) | 13.8 MB | Open it and drag the app to Applications. |
+| **Ubuntu 22.04+ / Debian 12+** | [`nmr-analyzer_1.6.2_amd64.deb`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/nmr-analyzer_1.6.2_amd64.deb) | 19.7 MB | `sudo apt install ./nmr-analyzer_1.6.2_amd64.deb` |
+| **Other Linux** (x86-64, glibc 2.35+) | [`NMR-Analyzer-1.6.2-linux-x86_64.tar.gz`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-linux-x86_64.tar.gz) | 25.1 MB | Unpack and run `NMR-Analyzer/install.sh` (current user), or run `NMR-Analyzer/NMR-Analyzer` in place. |
+| **Python 3.8+** | [`nmranalyzer-1.6.2-py3-none-any.whl`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/nmranalyzer-1.6.2-py3-none-any.whl) | 122 KB | `pip install` it (needs tkinter). |
 
 `SHA256SUMS.txt` on the same page lists the checksum of every file. The full
 guide - which Mac you have, first-start prompts, uninstalling, unattended
@@ -76,7 +76,7 @@ checks on demand. Only the program name and version are sent. Copies run from
 source or installed with pip are never modified - they show the command to
 update instead. Details: [docs/INSTALL.md](docs/INSTALL.md#automatic-updates).
 
-**If you installed 1.6.0 on a Mac or Linux, install 1.6.1 once by hand.** Version
+**If you installed 1.6.0 on a Mac or Linux, install the current version once by hand.** Version
 1.6.0 could not verify GitHub's certificate there, so it never finds an update.
 Windows copies of 1.6.0 update normally.
 
@@ -121,7 +121,7 @@ To put `nmr-analyzer` on your PATH, or to install the wheel from the release:
 
 ```bash
 pip install .                                   # from a clone
-pip install nmranalyzer-1.6.1-py3-none-any.whl  # from the release
+pip install nmranalyzer-1.6.2-py3-none-any.whl  # from the release
 nmr-analyzer
 ```
 
@@ -388,7 +388,7 @@ The self-test prints a short JSON result and is what the release builds are chec
 ```console
 $ python3 -m nmranalyzer --selftest
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "frozen": false,
   "strongest_line_hz": -399.9,
   "ok": true
@@ -703,8 +703,8 @@ Please cite the archived release:
 
 > Lim, J., Kim, K., Shin, J., Ji, H., Lee, S., & Lee, J. (2026). *NMR Analyzer: a
 > noise-adaptive, dependency-free desktop application for reproducible 1D and 2D NMR
-> analysis* (Version 1.6.1) [Computer software]. Zenodo.
-> https://doi.org/10.5281/zenodo.24083380
+> analysis* (Version 1.6.2) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25518919
 
 The concept DOI [10.5281/zenodo.23682459](https://doi.org/10.5281/zenodo.23682459) always
 resolves to the latest release. Full metadata is in `CITATION.cff`.

@@ -40,15 +40,15 @@
 
 *1.6.1 릴리스 페이지입니다. 같은 파일이 페이지 아래쪽 **Assets**에도 있습니다.*
 
-| 사용 환경 | 파일 (1.6.1) | 크기 | 방법 |
+| 사용 환경 | 파일 (1.6.2) | 크기 | 방법 |
 |---|---|---:|---|
-| **Windows 10/11** | [`NMR-Analyzer-1.6.1-windows-x64-setup.exe`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-setup.exe) | 10.5 MB | 실행하면 현재 사용자용으로 설치됩니다(관리자 권한 불필요). 시작 메뉴 항목과 `.esp`, `.jdx`, `.nmrs`의 *연결 프로그램*이 등록됩니다. |
-| **Windows** (설치 없이) | [`NMR-Analyzer-1.6.1-windows-x64-portable.zip`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-windows-x64-portable.zip) | 12.3 MB | 아무 곳에나 풀고 `NMR-Analyzer.exe`를 실행합니다. 레지스트리에는 아무것도 쓰지 않습니다. |
-| **macOS 11 이상, Apple 실리콘** (M1–M4) | [`NMR-Analyzer-1.6.1-macos-arm64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-arm64.dmg) | 13.1 MB | 열어서 앱을 응용 프로그램 폴더로 끌어 놓습니다. |
-| **macOS 11 이상, Intel** | [`NMR-Analyzer-1.6.1-macos-x86_64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-macos-x86_64.dmg) | 13.9 MB | 열어서 앱을 응용 프로그램 폴더로 끌어 놓습니다. |
-| **Ubuntu 22.04 이상 / Debian 12 이상** | [`nmr-analyzer_1.6.1_amd64.deb`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmr-analyzer_1.6.1_amd64.deb) | 19.7 MB | `sudo apt install ./nmr-analyzer_1.6.1_amd64.deb` |
-| **그 밖의 Linux** (x86-64, glibc 2.35 이상) | [`NMR-Analyzer-1.6.1-linux-x86_64.tar.gz`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/NMR-Analyzer-1.6.1-linux-x86_64.tar.gz) | 25.1 MB | 풀고 `NMR-Analyzer/install.sh`를 실행하거나(현재 사용자용), `NMR-Analyzer/NMR-Analyzer`를 바로 실행합니다. |
-| **Python 3.8 이상** | [`nmranalyzer-1.6.1-py3-none-any.whl`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.1/nmranalyzer-1.6.1-py3-none-any.whl) | 115 KB | `pip install`로 설치합니다(tkinter 필요). |
+| **Windows 10/11** | [`NMR-Analyzer-1.6.2-windows-x64-setup.exe`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-windows-x64-setup.exe) | 10.5 MB | 실행하면 현재 사용자용으로 설치됩니다(관리자 권한 불필요). 시작 메뉴 항목과 `.esp`, `.jdx`, `.nmrs`의 *연결 프로그램*이 등록됩니다. |
+| **Windows** (설치 없이) | [`NMR-Analyzer-1.6.2-windows-x64-portable.zip`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-windows-x64-portable.zip) | 12.3 MB | 아무 곳에나 풀고 `NMR-Analyzer.exe`를 실행합니다. 레지스트리에는 아무것도 쓰지 않습니다. |
+| **macOS 11 이상, Apple 실리콘** (M1–M4) | [`NMR-Analyzer-1.6.2-macos-arm64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-macos-arm64.dmg) | 13.2 MB | 열어서 앱을 응용 프로그램 폴더로 끌어 놓습니다. |
+| **macOS 11 이상, Intel** | [`NMR-Analyzer-1.6.2-macos-x86_64.dmg`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-macos-x86_64.dmg) | 13.8 MB | 열어서 앱을 응용 프로그램 폴더로 끌어 놓습니다. |
+| **Ubuntu 22.04 이상 / Debian 12 이상** | [`nmr-analyzer_1.6.2_amd64.deb`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/nmr-analyzer_1.6.2_amd64.deb) | 19.7 MB | `sudo apt install ./nmr-analyzer_1.6.2_amd64.deb` |
+| **그 밖의 Linux** (x86-64, glibc 2.35 이상) | [`NMR-Analyzer-1.6.2-linux-x86_64.tar.gz`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/NMR-Analyzer-1.6.2-linux-x86_64.tar.gz) | 25.1 MB | 풀고 `NMR-Analyzer/install.sh`를 실행하거나(현재 사용자용), `NMR-Analyzer/NMR-Analyzer`를 바로 실행합니다. |
+| **Python 3.8 이상** | [`nmranalyzer-1.6.2-py3-none-any.whl`](https://github.com/jongsu-king/nmr-analyzer/releases/download/v1.6.2/nmranalyzer-1.6.2-py3-none-any.whl) | 122 KB | `pip install`로 설치합니다(tkinter 필요). |
 
 같은 페이지의 `SHA256SUMS.txt`에 모든 파일의 체크섬이 있습니다. Mac 종류 확인, 첫 실행 경고, 제거, 무인 설치까지 다룬 전체 안내는 [docs/INSTALL.md](docs/INSTALL.md)(영어)에 있습니다.
 
@@ -56,7 +56,7 @@
 
 설치한 프로그램은 스스로 최신 상태를 유지합니다. 하루에 한 번 GitHub에 새 릴리스가 있는지 묻고, 있으면 시스템에 맞는 파일을 받아 `SHA256SUMS.txt`와 대조한 뒤 프로그램을 닫을 때 설치합니다. *Restart now*를 고르면 바로 설치합니다. **Help → Automatic updates**에서 *download and install*(받아서 설치), *only tell me*(알리기만), *off*(끄기)를 고르고, **Help → Check for updates…** 메뉴로 바로 확인할 수 있습니다. 전송되는 정보는 프로그램 이름과 버전뿐입니다. 소스로 실행하거나 pip로 설치한 프로그램은 건드리지 않고 업데이트 명령만 보여 줍니다. 자세한 내용은 [docs/INSTALL.md](docs/INSTALL.md#automatic-updates)에 있습니다.
 
-**Mac이나 Linux에 1.6.0을 설치했다면 1.6.1을 한 번 직접 설치하세요.** 1.6.0은 이 시스템에서 GitHub 인증서를 확인하지 못해 업데이트를 찾지 못합니다. Windows의 1.6.0은 정상적으로 업데이트됩니다.
+**Mac이나 Linux에 1.6.0을 설치했다면 최신 버전을 한 번 직접 설치하세요.** 1.6.0은 이 시스템에서 GitHub 인증서를 확인하지 못해 업데이트를 찾지 못합니다. Windows의 1.6.0은 정상적으로 업데이트됩니다.
 
 ### Windows
 
@@ -89,7 +89,7 @@ macOS Finder에서는 **`run.command`**, Windows에서는 **`run.bat`** 파일�
 
 ```bash
 pip install .                                   # 복제한 저장소에서
-pip install nmranalyzer-1.6.1-py3-none-any.whl  # 릴리스 파일로
+pip install nmranalyzer-1.6.2-py3-none-any.whl  # 릴리스 파일로
 nmr-analyzer
 ```
 
@@ -251,7 +251,7 @@ nmr-analyzer [FILE ...]     Bruker 폴더나 zip, .esp, .jdx/.dx, .nmrs 열기
 ```console
 $ python3 -m nmranalyzer --selftest
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "frozen": false,
   "strongest_line_hz": -399.9,
   "ok": true
@@ -461,8 +461,8 @@ pyinstaller --noconfirm --clean --distpath dist-app packaging/nmr-analyzer.spec
 
 > Lim, J., Kim, K., Shin, J., Ji, H., Lee, S., & Lee, J. (2026). *NMR Analyzer: a
 > noise-adaptive, dependency-free desktop application for reproducible 1D and 2D NMR
-> analysis* (Version 1.6.1) [Computer software]. Zenodo.
-> https://doi.org/10.5281/zenodo.24083380
+> analysis* (Version 1.6.2) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25518919
 
 대표 DOI [10.5281/zenodo.23682459](https://doi.org/10.5281/zenodo.23682459)는 항상 최신 릴리스로 연결됩니다. 전체 메타데이터는 `CITATION.cff`에 있습니다.
 
