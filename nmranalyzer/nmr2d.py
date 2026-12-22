@@ -499,10 +499,10 @@ def _read_ser_one(store, root, path, si2, si1, lb2, lb1, progress):
 
     td2 = int(acqus.get("TD", 0))
     td1 = int(acqu2s.get("TD", 0))
-    sw2 = float(acqus.get("SW_h", 0.0))
-    sw1 = float(acqu2s.get("SW_h", 0.0))
     sf2 = float(acqus.get("SFO1", 0.0))
     sf1 = float(acqu2s.get("SFO1", 0.0)) or sf2
+    sw2 = _acquisition_sweep_hz(acqus, sf2)
+    sw1 = _acquisition_sweep_hz(acqu2s, sf1)
     if not (td2 and td1 and sw2 and sf2):
         return None
 
@@ -551,3 +551,17 @@ def _read_ser_one(store, root, path, si2, si1, lb2, lb1, progress):
     }
     name = "%s [%s] raw" % (os.path.basename(path), expno)
     return Spectrum2D(name, data, f2, f1, meta=meta, source=path)
+
+
+def _acquisition_sweep_hz(params, sf):
+    """Return the Bruker acquisition width in Hz.
+
+    ``SW`` is the ppm width and is authoritative for indirect dimensions.
+    Some real TopSpin 2.1 datasets retain a stale ``SW_h`` in ``acqu2s`` even
+    though ``SW * SFO1`` agrees with the processed axis.  Minimal datasets may
+    only provide ``SW_h``, so keep it as the fallback.
+    """
+    sw_ppm = float(params.get("SW", 0.0) or 0.0)
+    if sw_ppm and sf:
+        return sw_ppm * sf
+    return float(params.get("SW_h", 0.0) or 0.0)
