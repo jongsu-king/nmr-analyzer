@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "benchmark": "1H structure consistency and same-formula ranking",
-  "created_utc": "2026-12-22T07:40:27.029178+00:00",
+  "created_utc": "2026-12-22T07:47:44.783789+00:00",
   "software": {
     "version": "1.6.1",
-    "git_revision": "d14c47b76fbe35af49a3853aae7d15b88dc95551",
-    "working_tree_dirty": true
+    "git_revision": "1ad115087f15bbddf094f4609279ae585324190d",
+    "working_tree_dirty": false
   },
   "dataset": {
     "path": "benchmark/data/nmrshiftdb2/structures.json",
@@ -42,7 +42,7 @@
     "interpretation": "Pairwise probability that the true structure has a lower mismatch score than a same-formula decoy; ties count 0.5."
   },
   "runtime": {
-    "seconds": 2.033851,
+    "seconds": 1.921167,
     "python": "3.14.7",
     "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "processor": "arm",
