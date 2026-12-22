@@ -2,7 +2,7 @@
 
 Changes that users can see, newest first. Dates are the dates of the GitHub releases.
 
-## Unreleased
+## 1.6.2 (2026-12-22)
 
 ### Fixed
 
