@@ -28,6 +28,12 @@ SIZE_FRACTION = 0.15
 # window's own half-width.
 SHIFT_TOLERANCE = 1.0
 
+# Costs used when a measured signal or predicted environment has no partner in
+# the ranking score.  They are deliberately larger than an ordinary within-
+# window mismatch, while remaining finite for ROC/AUC comparisons.
+UNMATCHED_SIGNAL_COST = 4.0
+UNMATCHED_ENVIRONMENT_COST = 2.0
+
 EXCHANGEABLE = ("O", "N", "S")
 
 
@@ -115,6 +121,103 @@ def _fits(environment, estimate, protons, shift):
     return size_ok, shift_ok
 
 
+def _mismatch_cost(environment, estimate, protons, shift):
+    """Continuous counterpart of :func:`_fits` used for candidate ranking."""
+    size_off = abs(environment.count - protons) / max(environment.count, 1.0)
+    if estimate.contains(shift):
+        shift_off = 0.0
+    else:
+        gap = min(abs(shift - estimate.low), abs(shift - estimate.high))
+        shift_off = gap / max(estimate.window, 0.2)
+    return size_off + shift_off
+
+
+def _minimum_assignment(costs):
+    """Minimum cost for a square matrix using the Hungarian algorithm."""
+    n = len(costs)
+    if not n:
+        return 0.0
+    u = [0.0] * (n + 1)
+    v = [0.0] * (n + 1)
+    p = [0] * (n + 1)
+    way = [0] * (n + 1)
+    for i in range(1, n + 1):
+        p[0] = i
+        j0 = 0
+        minimum = [float("inf")] * (n + 1)
+        used = [False] * (n + 1)
+        while True:
+            used[j0] = True
+            i0 = p[j0]
+            delta = float("inf")
+            j1 = 0
+            for j in range(1, n + 1):
+                if used[j]:
+                    continue
+                current = costs[i0 - 1][j - 1] - u[i0] - v[j]
+                if current < minimum[j]:
+                    minimum[j] = current
+                    way[j] = j0
+                if minimum[j] < delta:
+                    delta = minimum[j]
+                    j1 = j
+            for j in range(n + 1):
+                if used[j]:
+                    u[p[j]] += delta
+                    v[j] -= delta
+                else:
+                    minimum[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while True:
+            j1 = way[j0]
+            p[j0] = p[j1]
+            j0 = j1
+            if j0 == 0:
+                break
+    return -v[0]
+
+
+def score(molecule, signals, ignore_exchangeable=False):
+    """Return a continuous total mismatch score; lower is better.
+
+    Unlike the binary :func:`check`, this globally assigns signals to predicted
+    environments.  Dummy rows and columns give explicit penalties when the two
+    sides contain different numbers of environments.  This makes the score
+    suitable for comparing same-formula candidate structures without changing
+    the GUI's conservative pass/fail semantics.
+    """
+    measured = sorted(signals, key=lambda item: -item[0])
+    predicted = candidates(molecule, ignore_exchangeable)
+    n = max(len(measured), len(predicted))
+    if not n:
+        return 0.0
+    costs = []
+    for row in range(n):
+        values = []
+        for column in range(n):
+            if row < len(measured) and column < len(predicted):
+                shift, protons = measured[row]
+                env, estimate = predicted[column]
+                value = _mismatch_cost(env, estimate, protons, shift)
+            elif row < len(measured):
+                value = UNMATCHED_SIGNAL_COST
+            elif column < len(predicted):
+                value = UNMATCHED_ENVIRONMENT_COST
+            else:
+                value = 0.0
+            values.append(value)
+        costs.append(values)
+    return _minimum_assignment(costs)
+
+
+def environment_signature(molecule, ignore_exchangeable=False):
+    """Sorted proton counts, used to flag integral-indistinguishable decoys."""
+    return tuple(sorted(env.count for env, _estimate in
+                        candidates(molecule, ignore_exchangeable)))
+
+
 def check(molecule, signals, ignore_exchangeable=False):
     """Match measured ``(shift, protons)`` signals to predicted environments.
 
@@ -129,13 +232,7 @@ def check(molecule, signals, ignore_exchangeable=False):
         best = None
         best_cost = None
         for env, estimate in remaining:
-            size_off = abs(env.count - protons) / max(env.count, 1.0)
-            if estimate.contains(shift):
-                shift_off = 0.0
-            else:
-                gap = min(abs(shift - estimate.low), abs(shift - estimate.high))
-                shift_off = gap / max(estimate.window, 0.2)
-            cost = size_off + shift_off
+            cost = _mismatch_cost(env, estimate, protons, shift)
             if best_cost is None or cost < best_cost:
                 best, best_cost = (env, estimate), cost
 

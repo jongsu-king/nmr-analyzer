@@ -1,0 +1,63 @@
+{
+  "name": "NMRium v0.45.0 real-spectrum subset",
+  "source_repository": "https://github.com/cheminfo/nmrium",
+  "source_tag": "v0.45.0",
+  "source_commit": "f691630425d9fca04fc2026db879867f21b6422c",
+  "archive_doi": "10.5281/zenodo.10203766",
+  "license": "MIT",
+  "license_file": "LICENSE",
+  "files": {
+    "ethylbenzene-1h.jdx": "95881312d38c60b0518be7818e5729086b14669100ad32a575f45f6faae42bb4",
+    "bruker/2/acqu2s": "9749cd9bd917849dac5e7319005ff8b9ed3cd0db1937669201f22a7cd2da7e07",
+    "bruker/2/acqus": "6470e448ddc952a01a3347c7ab1cc6a06da55c982a55c6062641bba07ca5b0de",
+    "bruker/2/pdata/1/proc2s": "d7b39230299ee18ee44d5992a10e4350e4f931f39072bfafdbf12c562f55b756",
+    "bruker/2/pdata/1/procs": "ed9374d2ccfae227038275f326dce0384206104894820327ac165608da923134",
+    "bruker/2/ser": "009a373e24fede710e68811e56969d3a09463c04616bd7313233a24d62fc6a14",
+    "bruker/3/acqu2s": "ad30f24c5417f65a53d0902edfacf08ca8b112f7dbdc9eab260f3c81d5fd4444",
+    "bruker/3/acqus": "f0bd36653dbb63d93881242502f73a4d52f1c174a270fcaf44e4da049c8fc452",
+    "bruker/3/pdata/1/proc2s": "faafe20bc1efbeb0de58759e8bbe4809a5fa93601e533e09d71e1efcd239aa74",
+    "bruker/3/pdata/1/procs": "cc3faadffe1a149437c3960324a09af8ec59a0e1b878112c9024cb642c3bd7c2",
+    "bruker/3/ser": "e85971a99338ab6bc498d738b302233345bfb91a0eb838b632b643d9c6be7a75"
+  },
+  "one_dimensional": {
+    "file": "ethylbenzene-1h.jdx",
+    "compound": "ethylbenzene",
+    "line_annotations_ppm": [2.6319, 2.6132, 2.5941, 2.5748, 1.2093, 1.1905, 1.1712],
+    "line_windows_ppm": [[2.54, 2.67], [1.13, 1.24]],
+    "match_tolerance_ppm": 0.003,
+    "integration_regions": [
+      {"label": "aromatic", "bounds_ppm": [7.12, 7.34], "protons": 5},
+      {"label": "CH2 quartet", "bounds_ppm": [2.54, 2.67], "protons": 2},
+      {"label": "CH3 triplet", "bounds_ppm": [1.13, 1.24], "protons": 3}
+    ],
+    "annotation_method": "Dominant aliphatic line positions were transcribed from the TopSpin PeakList embedded in the JCAMP file. Region proton counts follow ethylbenzene stoichiometry; the crowded aromatic multiplet is evaluated by area but excluded from line-level precision/recall."
+  },
+  "two_dimensional": {
+    "root": "bruker",
+    "experiments": {
+      "2": {
+        "kind": "COSY",
+        "pulse_program": "cosygpmfqf",
+        "f2_nucleus": "1H",
+        "f1_nucleus": "1H",
+        "detection": "QF",
+        "f2_offset_ppm": 9.498376,
+        "f1_offset_ppm": 9.498372,
+        "f2_sweep_hz": 4000.0,
+        "f1_sweep_hz": 3999.99757090807
+      },
+      "3": {
+        "kind": "HSQC",
+        "pulse_program": "hsqcedetgpsp.3",
+        "f2_nucleus": "1H",
+        "f1_nucleus": "13C",
+        "detection": "Echo-Antiecho",
+        "f2_offset_ppm": 8.998376,
+        "f1_offset_ppm": 157.4061,
+        "f2_sweep_hz": 4000.0,
+        "f1_sweep_hz": 16666.66666621
+      }
+    },
+    "validation_scope": "The archived subset has vendor acquisition and processing parameters but no independent expert cross-peak list. Validation therefore covers raw-ser decoding, quadrature mode, nuclei, axis agreement, finite intensity matrices, signed HSQC data, peak-picking execution, and runtime; it does not claim 2D assignment accuracy."
+  }
+}

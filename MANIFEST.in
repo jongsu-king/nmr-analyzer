@@ -1,0 +1,6 @@
+include CITATION.cff .zenodo.json CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md
+include README.ko.md run_tests.py
+recursive-include tests *.py
+recursive-include benchmark *.py *.md *.json *.jdx LICENSE acqus acqu2s ser procs proc2s
+recursive-include education *.md *.jdx *.py
+recursive-include docs *.png *.md

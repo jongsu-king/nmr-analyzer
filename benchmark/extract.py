@@ -9,11 +9,15 @@ consumes, so the benchmark exercises the real code path on real assignments.
 
     python3 benchmark/extract.py path/to/nmrshiftdb2.nmredata.sd
 
-Writes ``benchmark/dataset.json``.
+Writes ``benchmark/data/nmrshiftdb2/structures.json`` with source and filtering
+metadata alongside the extracted entries.
 """
 
 from __future__ import annotations
 
+import argparse
+from datetime import datetime, timezone
+import hashlib
 import json
 import os
 import re
@@ -27,6 +31,22 @@ MERGE_PPM = 0.02        # lines closer than this would be one integral
 MIN_SIGNALS = 3         # fewer than this carries too little information
 MAX_HEAVY = 40          # keep the structures tractable
 MAX_RECORDS = 0         # 0 = no limit
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_OUTPUT = os.path.join(HERE, "data", "nmrshiftdb2", "structures.json")
+SOURCE_URL = (
+    "https://sourceforge.net/projects/nmrshiftdb2/files/data/"
+    "nmrshiftdb2.nmredata.sd/download")
+LICENSE_URL = (
+    "https://nmrshiftdb.nmr.uni-koeln.de/nmrshiftdbhtml/"
+    "nmrshiftdb2datalicense.txt")
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def records(path):
@@ -159,16 +179,43 @@ def build(path, limit=MAX_RECORDS):
 
 
 def main():
-    if len(sys.argv) < 2:
-        print(__doc__)
-        return 1
-    source = sys.argv[1]
-    data, stats, seen = build(source)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("source", help="nmrshiftdb2 NMReDATA SD snapshot")
+    parser.add_argument("--output", default=DEFAULT_OUTPUT)
+    parser.add_argument("--limit", type=int, default=MAX_RECORDS)
+    parser.add_argument("--source-date", default="2026-03-15")
+    args = parser.parse_args()
+    source = args.source
+    data, stats, seen = build(source, args.limit)
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    target = os.path.join(here, "dataset.json")
+    target = args.output
+    payload = {
+        "schema_version": 1,
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "source": {
+            "name": os.path.basename(source),
+            "url": SOURCE_URL,
+            "snapshot_date": args.source_date,
+            "sha256": file_sha256(source),
+            "records_read": seen,
+            "license": "nmrshiftdb2 Database License",
+            "license_url": LICENSE_URL,
+            "notice": (
+                "Contains information from nmrshiftdb2 (www.nmrshiftdb.org), "
+                "made available under the nmrshiftdb2 Database License."),
+        },
+        "filter": {
+            "merge_ppm": MERGE_PPM,
+            "minimum_signals": MIN_SIGNALS,
+            "maximum_heavy_atoms": MAX_HEAVY,
+            "statistics": stats,
+        },
+        "entries": data,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
     with open(target, "w", encoding="utf-8") as fh:
-        json.dump(data, fh)
+        json.dump(payload, fh, separators=(",", ":"))
+        fh.write("\n")
 
     print("records read      : %d" % seen)
     for key, value in stats.items():
