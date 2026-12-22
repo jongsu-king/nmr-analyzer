@@ -1,0 +1,55 @@
+name: Tests
+
+# Runs on every push to main and on every pull request. Installers are built by
+# build.yml, on version tags only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NMR_ANALYZER_NO_UPDATE: "1"
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.8" }     # oldest supported version
+          - { os: ubuntu-latest, python: "3.12" }    # version the installers use
+          - { os: ubuntu-latest, python: "3.14" }
+          - { os: macos-latest, python: "3.12" }
+          - { os: windows-latest, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install tkinter
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - name: Run the test suite
+        run: python run_tests.py
+
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run both benchmarks
+        run: |
+          python benchmark/spectra.py --output out/spectra.json
+          python benchmark/run.py --output out/structure.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-results
+          path: out/*.json
